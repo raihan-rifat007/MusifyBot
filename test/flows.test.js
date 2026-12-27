@@ -23,15 +23,15 @@ const SONGS = Array.from({ length: 12 }, function (_, i) {
 });
 
 function isSearch(url) {
-  return url === "/api/search";
+  return url === "/api/music/search";
 }
 
 function isDownload(url) {
-  return url.indexOf("/api/download/") !== -1;
+  return url.indexOf("/api/music/download/") !== -1;
 }
 
 function isLyrics(url) {
-  return url === "/api/lyrics";
+  return url === "/api/music/lyrics";
 }
 
 function audioResponse() {
@@ -258,7 +258,7 @@ test("the lyrics button resolves the track belonging to the tapped message", asy
   axiosStub.calls.length = 0;
   await callbacks.handleCallbackQuery(bot, callbackQuery(12, firstAudioMessageId, "lyrics"));
   const lyricsCall = axiosStub.calls.filter(function (call) {
-    return call.url === "/api/lyrics";
+    return call.url === "/api/music/lyrics";
   })[0];
   assert.equal(lyricsCall.options.params.title, "Song 1");
   assert.equal(lyricsCall.options.params.artist, "Artist 1");
@@ -284,7 +284,7 @@ test("lyrics keep hyphenated artist names intact and validate the format", async
   const bot = createMockBot();
   await commands.handleLyrics(bot, privateMsg(14, "/lyrics"), "Jay-Z - 99 Problems");
   const call = axiosStub.calls.filter(function (entry) {
-    return entry.url === "/api/lyrics";
+    return entry.url === "/api/music/lyrics";
   })[0];
   assert.equal(call.options.params.artist, "Jay-Z");
   assert.equal(call.options.params.title, "99 Problems");

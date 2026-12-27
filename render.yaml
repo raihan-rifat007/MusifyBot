@@ -21,7 +21,7 @@ services:
       - key: DOCS_PATH
         value: /docs
       - key: MUSIC_API_BASE
-        value: https://musicapi-by-raihan.vercel.app
+        value: https://apis-by-raihan.onrender.com
       - key: COOLDOWN_MS
         value: "3000"
       - key: MAX_CONCURRENT_DOWNLOADS

@@ -45,7 +45,7 @@ test("defaults apply when nothing is set", function () {
   assert.equal(config.port, 10000);
   assert.equal(config.miniAppPath, "/app");
   assert.equal(config.docsPath, "/docs");
-  assert.equal(config.apiBase, "https://musicapi-by-raihan.vercel.app");
+  assert.equal(config.apiBase, "https://apis-by-raihan.onrender.com");
   assert.equal(config.cooldownMs, 3000);
   assert.equal(config.maxConcurrentDownloads, 3);
   assert.equal(config.maxAudioBytes, 20 * 1048576);

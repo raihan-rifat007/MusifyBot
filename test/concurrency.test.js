@@ -14,8 +14,8 @@ const blocker = new Promise(function (resolve) {
 });
 
 const routes = [
-  { match: function (u) { return u === "/api/search"; }, respond: async function () { return { data: [{ id: 1, name: "One", artist: "A" }] }; } },
-  { match: function (u) { return u.indexOf("/api/download/") !== -1; }, respond: async function () {
+  { match: function (u) { return u === "/api/music/search"; }, respond: async function () { return { data: [{ id: 1, name: "One", artist: "A" }] }; } },
+  { match: function (u) { return u.indexOf("/api/music/download/") !== -1; }, respond: async function () {
     await blocker;
     return { data: Buffer.from("audio"), headers: { "content-type": "audio/mpeg" } };
   } }
