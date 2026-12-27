@@ -8,8 +8,8 @@ const stubs = require("./support/stubs");
 const createMockBot = require("./support/mockBot");
 
 const routes = [
-  { match: function (u) { return u === "/api/search"; }, respond: async function () { return { data: [{ id: 1, name: "One", artist: "A" }, { id: 2, name: "Two", artist: "B" }] }; } },
-  { match: function (u) { return u.indexOf("/api/download/") !== -1; }, respond: async function () { return { data: Buffer.from("audio"), headers: { "content-type": "audio/mpeg" } }; } }
+  { match: function (u) { return u === "/api/music/search"; }, respond: async function () { return { data: [{ id: 1, name: "One", artist: "A" }, { id: 2, name: "Two", artist: "B" }] }; } },
+  { match: function (u) { return u.indexOf("/api/music/download/") !== -1; }, respond: async function () { return { data: Buffer.from("audio"), headers: { "content-type": "audio/mpeg" } }; } }
 ];
 const axiosStub = stubs.createAxiosStub(routes);
 stubs.installStubs({ axios: axiosStub.module });

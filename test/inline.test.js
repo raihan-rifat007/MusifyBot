@@ -17,7 +17,7 @@ const inline = require("../src/handlers/inline");
 function useSearch(respond) {
   axiosStub.calls.length = 0;
   routes.length = 0;
-  routes.push({ match: function (u) { return u === "/api/search"; }, respond: respond });
+  routes.push({ match: function (u) { return u === "/api/music/search"; }, respond: respond });
   catalog.clearCache();
 }
 
@@ -32,7 +32,7 @@ test("inline results are audio entries pointing at the configured download URL",
   assert.deepEqual(answer.args[1][0], {
     type: "audio",
     id: "1",
-    audio_url: "https://api.example.test/api/download/1",
+    audio_url: "https://api.example.test/api/music/download/1",
     title: "Shape of You",
     performer: "Ed Sheeran"
   });
@@ -52,7 +52,7 @@ test("inline queries that are too short are answered empty without calling the A
     assert.deepEqual(call.args[1], []);
   });
   assert.equal(axiosStub.calls.filter(function (call) {
-    return call.url === "/api/search";
+    return call.url === "/api/music/search";
   }).length, 0);
 });
 
@@ -94,7 +94,7 @@ test("repeat inline queries are served from the search cache", async function ()
   await inline.handleInlineQuery(bot, { id: "q6", query: "same query" });
   await inline.handleInlineQuery(bot, { id: "q7", query: "Same   Query" });
   assert.equal(axiosStub.calls.filter(function (call) {
-    return call.url === "/api/search";
+    return call.url === "/api/music/search";
   }).length, 1);
 });
 

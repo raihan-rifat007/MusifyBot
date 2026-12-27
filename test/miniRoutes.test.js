@@ -27,10 +27,10 @@ fakeExpress.Router = fakeRouter;
 fakeExpress.json = function () { return function () {}; };
 
 const routes = [
-  { match: function (url) { return url === "/api/search"; }, respond: async function () {
+  { match: function (url) { return url === "/api/music/search"; }, respond: async function () {
     return { data: [{ id: 1, name: "Guzarish &quot;X&quot;", artist: "Javed Ali", image: "http://c.test/a-150x150.jpg" }] };
   } },
-  { match: function (url) { return url.indexOf("/api/download/") !== -1; }, respond: async function () {
+  { match: function (url) { return url.indexOf("/api/music/download/") !== -1; }, respond: async function () {
     return { data: Buffer.from("0123456789"), headers: { "content-type": "audio/mpeg" } };
   } }
 ];

@@ -40,9 +40,16 @@ function getHealth() {
 
 async function search(query) {
   try {
-    const res = await http.get("/api/search", { params: { query: query } });
+    const res = await http.get("/api/music/search", { params: { query: query } });
     markOk();
-    return { ok: true, items: Array.isArray(res.data) ? res.data : [] };
+    const data = res.data;
+    if (Array.isArray(data)) {
+      return { ok: true, items: data };
+    }
+    if (data && Array.isArray(data.songs)) {
+      return { ok: true, items: data.songs };
+    }
+    return { ok: true, items: [] };
   } catch (err) {
     if (err && err.response && err.response.status === 404) {
       markOk();
@@ -56,11 +63,24 @@ async function search(query) {
 
 async function lyrics(artistName, title) {
   try {
-    const res = await http.get("/api/lyrics", { params: { artist: artistName, title: title } });
+    const res = await http.get("/api/music/lyrics", { params: { artist: artistName, title: title } });
     markOk();
     const data = res.data;
     if (data && typeof data.lyrics === "string" && data.lyrics.trim().length > 0) {
       return data.lyrics;
+    }
+    if (data && typeof data.plain === "string" && data.plain.trim().length > 0) {
+      return data.plain;
+    }
+    if (data && Array.isArray(data.synced)) {
+      const lines = data.synced.map(function (line) {
+        return line && typeof line.text === "string" ? line.text.trim() : "";
+      }).filter(function (line) {
+        return line.length > 0;
+      });
+      if (lines.length > 0) {
+        return lines.join("\n");
+      }
     }
     return null;
   } catch (err) {
@@ -71,7 +91,7 @@ async function lyrics(artistName, title) {
 }
 
 function buildDownloadUrl(songId) {
-  return config.apiBase + "/api/download/" + encodeURIComponent(songId);
+  return config.apiBase + "/api/music/download/" + encodeURIComponent(songId);
 }
 
 async function downloadAudioBuffer(songId) {

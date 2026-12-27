@@ -313,7 +313,7 @@ sequenceDiagram
     A-->>C: results
     C-->>B: results, cached for 60 seconds
     B->>B: lock chat and start sending audio status
-    B->>A: GET /api/download/id
+    B->>A: GET /api/music/download/id
     A-->>B: audio bytes
     B-->>U: sendAudio with title, performer and filename
     B->>B: save to recent and remember message for Lyrics
@@ -523,7 +523,7 @@ The ground truth this bot is built against, traced from a working reference impl
 |---|---|---|---|
 | `/api/search?query=` | `GET` | Bare JSON array of song objects | Each song `{ id, name, artist }`. A `404` is treated as "no results" |
 | `/api/lyrics?artist=&title=` | `GET` | `{ lyrics: "..." }` | Blank or missing lyrics count as not found |
-| `/api/download/<songId>` | `GET` | Raw audio bytes | The endpoint is the audio stream, there is no JSON wrapper |
+| `/api/music/download/<songId>` | `GET` | Raw audio bytes | The endpoint is the audio stream, there is no JSON wrapper |
 
 Behaviours layered on top:
 
@@ -579,7 +579,7 @@ Every route below `/session` needs the token in the `X-Mini-Token` header or the
 | `PORT` | No | `10000` | Listening port |
 | `MINI_APP_PATH` | No | `/app` | Mini App route. Simple paths only (letters, digits, `-`, `_`, `/`), anything else falls back to the default |
 | `DOCS_PATH` | No | `/docs` | Docs page route. Same path rules as `MINI_APP_PATH` |
-| `MUSIC_API_BASE` | No | `https://musicapi-by-raihan.vercel.app` | Music API host |
+| `MUSIC_API_BASE` | No | `https://apis-by-raihan.onrender.com` | Music API host |
 | `COOLDOWN_MS` | No | `3000` | Per-chat cooldown, `0` disables |
 | `MAX_CONCURRENT_DOWNLOADS` | No | `3` | Global download cap, minimum 1 |
 | `MAX_AUDIO_MB` | No | `20` | Largest file the bot will download. Telegram bots can upload up to 50 MB |
@@ -782,7 +782,7 @@ Confirm `PUBLIC_URL` is a valid HTTPS URL with no trailing slash and that the se
 Check `BOT_TOKEN`, then open `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` and compare the registered URL and `last_error_message` with the URL logged at startup.
 
 **3. Search works but tapping a result never sends audio**
-Almost always the `song.id` assumption. Check the log for `first search result has no usable id, keys present: ...`. If the API names its identifier differently, adjust `pickId` in `src/lib/track.js`. If ids exist but downloads fail, request `/api/download/<id>` directly and inspect the response.
+Almost always the `song.id` assumption. Check the log for `first search result has no usable id, keys present: ...`. If the API names its identifier differently, adjust `pickId` in `src/lib/track.js`. If ids exist but downloads fail, request `/api/music/download/<id>` directly and inspect the response.
 
 **4. Inline mode does nothing**
 Inline mode must be enabled with `/setinline` in BotFather. Also make sure you type at least two characters after the username.

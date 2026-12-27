@@ -18,16 +18,24 @@ function setRoutes() {
 }
 
 test("download URLs use the configured base and encode ids", function () {
-  assert.equal(musicApi.buildDownloadUrl("42"), "https://api.example.test/api/download/42");
-  assert.equal(musicApi.buildDownloadUrl("a/b"), "https://api.example.test/api/download/a%2Fb");
+  assert.equal(musicApi.buildDownloadUrl("42"), "https://api.example.test/api/music/download/42");
+  assert.equal(musicApi.buildDownloadUrl("a/b"), "https://api.example.test/api/music/download/a%2Fb");
 });
 
 test("health starts unknown", function () {
   assert.equal(musicApi.getHealth().status, "unknown");
 });
 
-test("search returns the bare array as items", async function () {
-  setRoutes({ match: function (u) { return u === "/api/search"; }, respond: async function () { return { data: [{ id: 1, name: "A" }] }; } });
+test("search returns the songs array as items", async function () {
+  setRoutes({ match: function (u) { return u === "/api/music/search"; }, respond: async function () { return { data: { success: true, songs: [{ id: "1", name: "A", artist: "B", play_url: "https://x/1.mp4", downloadUrls: [] }] } }; } });
+  const result = await musicApi.search("a");
+  assert.equal(result.ok, true);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].name, "A");
+});
+
+test("search still accepts a bare array body", async function () {
+  setRoutes({ match: function (u) { return u === "/api/music/search"; }, respond: async function () { return { data: [{ id: 1, name: "A" }] }; } });
   const result = await musicApi.search("a");
   assert.equal(result.ok, true);
   assert.equal(result.items.length, 1);
@@ -61,6 +69,10 @@ test("health recovers after a success", async function () {
 test("lyrics returns text, and null for blank or failing responses", async function () {
   setRoutes({ match: function () { return true; }, respond: async function () { return { data: { lyrics: "la la" } }; } });
   assert.equal(await musicApi.lyrics("A", "B"), "la la");
+  setRoutes({ match: function () { return true; }, respond: async function () { return { data: { success: true, plain: "plain text" } }; } });
+  assert.equal(await musicApi.lyrics("A", "B"), "plain text");
+  setRoutes({ match: function () { return true; }, respond: async function () { return { data: { success: true, synced: [{ t: 1, text: "first" }, { t: 2, text: "second" }] } }; } });
+  assert.equal(await musicApi.lyrics("A", "B"), "first\nsecond");
   setRoutes({ match: function () { return true; }, respond: async function () { return { data: { lyrics: "   " } }; } });
   assert.equal(await musicApi.lyrics("A", "B"), null);
   setRoutes({ match: function () { return true; }, respond: async function () { throw stubs.httpError(404); } });
